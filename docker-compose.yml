@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fiyat
+      POSTGRES_PASSWORD: fiyat
+      POSTGRES_DB: fiyattakip
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://fiyat:fiyat@db:5432/fiyattakip
+    ports:
+      - "8000:8000"
+    depends_on: [db]
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: python -m app.worker
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://fiyat:fiyat@db:5432/fiyattakip
+    depends_on: [db]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

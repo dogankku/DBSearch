@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+  <h1>{{ "Giriş yap" if mode == "giris" else "Hesap oluştur" }}</h1>
+  <p class="muted">Rakip ve tedarikçi fiyatlarını takip et, değişince haber al.</p>
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  <form method="post" action="/{{ mode }}">
+    <p><input type="email" name="email" placeholder="E-posta" required></p>
+    <p><input type="password" name="password" placeholder="Şifre" required minlength="8"></p>
+    <button style="width:100%">{{ "Giriş yap" if mode == "giris" else "Kayıt ol" }}</button>
+  </form>
+  <p class="muted" style="text-align:center;margin-top:16px">
+    {% if mode == "giris" %}Hesabın yok mu? <a href="/kayit">Kayıt ol</a>
+    {% else %}Zaten hesabın var mı? <a href="/giris">Giriş yap</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

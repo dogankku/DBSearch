@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/" class="muted">← Panele dön</a></p>
+
+<div class="card">
+  <div style="display:flex;gap:16px;align-items:flex-start">
+    {% if p.image_url %}<img src="{{ p.image_url }}" alt="" style="width:96px;height:96px;object-fit:contain">{% endif %}
+    <div style="flex:1">
+      <h1 style="font-size:1.2rem">{{ p.title or "Başlık bekleniyor" }}</h1>
+      <p class="muted"><span class="tag">{{ p.site }}</span> {% if p.seller %}· Satıcı: {{ p.seller }}{% endif %}
+        · <a href="{{ p.url }}" target="_blank" rel="noopener">Ürün sayfası ↗</a></p>
+      <p style="font-size:1.6rem" class="price">{{ p.current_price|tl if p.current_price else "İlk tarama bekleniyor…" }}</p>
+      {% if stats %}<p class="muted">En düşük {{ stats.min|round(2) }} TL · En yüksek {{ stats.max|round(2) }} TL · Ortalama {{ stats.avg|round(2) }} TL</p>{% endif %}
+      {% if p.last_error %}<p class="err">Son tarama hatası: {{ p.last_error }}</p>{% endif %}
+      <p class="muted">Kontrol sıklığı: {{ p.check_interval_min }} dk ·
+        Son kontrol: {{ p.last_checked_at.strftime("%d.%m.%Y %H:%M") if p.last_checked_at else "–" }}</p>
+      <div class="row" style="max-width:480px">
+        <form method="post" action="/urun/{{ p.id }}/simdi-tara"><button class="ghost">Şimdi tara</button></form>
+        <form method="post" action="/urun/{{ p.id }}/durum"><button class="ghost">{{ "Duraklat" if p.active else "Devam ettir" }}</button></form>
+        <form method="post" action="/urun/{{ p.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><button class="danger">Sil</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Fiyat geçmişi</h2>
+  <canvas id="chart" height="110"></canvas>
+  <p class="muted" id="nodata" style="display:none">Grafik için en az bir ölçüm gerekiyor.</p>
+</div>
+
+<div class="card">
+  <h2>Alarm kuralları</h2>
+  <table>
+    {% for r in p.rules %}
+    <tr><td>{{ RULE_LABELS[r.rule_type] }}</td>
+      <td>{% if r.threshold is not none %}{{ r.threshold }}{{ " %" if "percent" in r.rule_type.value else " TL" }}{% endif %}</td>
+      <td class="muted">{{ "son: " ~ r.last_triggered_at.strftime("%d.%m %H:%M") if r.last_triggered_at else "" }}</td>
+      <td><form method="post" action="/kural/{{ r.id }}/sil"><button class="danger">Kaldır</button></form></td></tr>
+    {% endfor %}
+  </table>
+  <form method="post" action="/urun/{{ p.id }}/kural" class="row" style="margin-top:12px">
+    <select name="rule_type">{% for t in rule_types %}<option value="{{ t.value }}">{{ RULE_LABELS[t] }}</option>{% endfor %}</select>
+    <input name="threshold" placeholder="Eşik (TL veya %)" inputmode="decimal">
+    <button>Kural ekle</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+fetch("/urun/{{ p.id }}/gecmis.json").then(r => r.json()).then(rows => {
+  const pts = rows.filter(r => r.price !== null);
+  if (!pts.length) { document.getElementById("nodata").style.display = "block"; return; }
+  // Basamaklı çizgi: fiyat bir sonraki değişime kadar sabit kalır; son noktayı bugüne uzat
+  pts.push({ t: new Date().toISOString(), price: pts[pts.length - 1].price });
+  new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+      labels: pts.map(r => new Date(r.t).toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})),
+      datasets: [{ data: pts.map(r => r.price), stepped: true, borderColor: "#2563eb", pointRadius: 2, fill: false }]
+    },
+    options: { plugins: { legend: { display: false } },
+      scales: { y: { ticks: { callback: v => v.toLocaleString("tr-TR") + " TL" } } } }
+  });
+});
+</script>
+{% endblock %}

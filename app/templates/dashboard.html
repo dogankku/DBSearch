@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <h2>Yeni ürün takibe al</h2>
+  <form method="post" action="/urun/ekle">
+    <p><input name="url" placeholder="Ürün linki (Trendyol, Hepsiburada, n11, tedarikçi sitesi...)" required></p>
+    <div class="row">
+      <input name="target_price" placeholder="Hedef fiyat (TL, isteğe bağlı)" inputmode="decimal">
+      <input name="drop_pct" placeholder="Ani değişim eşiği % (varsayılan 10)" inputmode="decimal">
+      <button>Takibe al</button>
+    </div>
+    <details style="margin-top:10px"><summary class="muted">Gelişmiş: fiyat bulunamazsa CSS seçici</summary>
+      <p><input name="custom_selector" placeholder="örn. .product-price .current"></p>
+    </details>
+  </form>
+  <p class="muted">{{ products|length }} / {{ limit }} ürün · Paket: {{ user.plan }}</p>
+</div>
+
+<div class="card">
+  <h2>Telegram bildirimleri</h2>
+  {% if user.telegram_chat_id %}
+    <p class="ok">✅ Telegram bağlı. Alarmlar anında telefonuna gelecek.</p>
+  {% elif tg_link %}
+    <p>Alarmları Telegram'dan almak için: <a class="btn" href="{{ tg_link }}" target="_blank">Telegram'ı bağla</a></p>
+  {% else %}
+    <p class="muted">Telegram botu henüz yapılandırılmadı (TELEGRAM_BOT_TOKEN).</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Takip ettiğin ürünler</h2>
+  {% if not products %}<p class="muted">Henüz ürün eklemedin.</p>{% else %}
+  <table>
+    <tr><th></th><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>Son kontrol</th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{% if p.image_url %}<img class="thumb" src="{{ p.image_url }}" alt="">{% endif %}</td>
+      <td><a class="plink" href="/urun/{{ p.id }}">{{ (p.title or p.url)[:70] }}</a><br>
+        <span class="tag">{{ p.site }}</span>
+        {% if not p.active %}<span class="tag">duraklatıldı</span>{% endif %}
+        {% if p.last_error %}<span class="muted bad">· hata</span>{% endif %}</td>
+      <td class="price">{{ p.current_price|tl if p.current_price else "bekliyor…" }}</td>
+      <td>{% if p.in_stock is true %}<span class="ok">var</span>{% elif p.in_stock is false %}<span class="bad">yok</span>{% else %}–{% endif %}</td>
+      <td class="muted">{{ p.last_checked_at.strftime("%d.%m %H:%M") if p.last_checked_at else "–" }}</td>
+    </tr>
+    {% endfor %}
+  </table>{% endif %}
+</div>
+
+{% if notes %}
+<div class="card">
+  <h2>Son alarmlar</h2>
+  {% for n in notes %}
+    <p style="white-space:pre-line;border-bottom:1px solid var(--line);padding-bottom:8px">{{ n.message }}<br>
+    <span class="muted">{{ n.created_at.strftime("%d.%m.%Y %H:%M") }} · {{ "gönderildi" if n.sent else "panelde" }}</span></p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
