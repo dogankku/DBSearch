@@ -1,0 +1,32 @@
+# Render "Blueprint": README'deki "Deploy to Render" butonu bu dosyayı kullanır.
+services:
+  - type: web
+    name: dbsearch
+    runtime: python
+    plan: free            # 7/24 kesintisiz çalışma için "starter" yapın
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /saglik
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dbsearch-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: RUN_WORKER_IN_WEB
+        value: "true"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+
+databases:
+  - name: dbsearch-db
+    plan: free
+    region: frankfurt
+    databaseName: dbsearch
+    user: dbsearch

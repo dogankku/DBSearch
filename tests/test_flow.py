@@ -98,3 +98,10 @@ def test_turkish_number_input():
         rules = {r.rule_type: r.threshold for r in db.query(AlertRule).all()}
     assert rules[RuleType.TARGET_PRICE] == Decimal("1500.00")
     assert rules[RuleType.PERCENT_DROP] == Decimal("7.50")
+
+
+def test_health_and_db_url_normalization():
+    assert TestClient(app).get("/saglik").json() == {"ok": True}
+    from app.config import Settings
+    s = Settings(database_url="postgres://u:p@h:5432/d")
+    assert s.database_url == "postgresql+psycopg://u:p@h:5432/d"

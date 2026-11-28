@@ -27,7 +27,21 @@ PLAN_MIN_INTERVAL = {"free": 1440, "pro": 60, "business": 15}
 @asynccontextmanager
 async def lifespan(_app):
     init_db()
+    stop = None
+    if settings.run_worker_in_web:
+        # Tek sunuculu kurulum (Render vb.): tarama işçisi web süreciyle birlikte çalışır
+        import logging
+        import threading
+
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+        from app.worker import worker_loop
+
+        stop = threading.Event()
+        threading.Thread(target=worker_loop, args=(stop,), daemon=True, name="worker").start()
     yield
+    if stop:
+        stop.set()
 
 
 app = FastAPI(title="DBSearch Fiyat Takip", lifespan=lifespan)
@@ -35,6 +49,12 @@ app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, max_age=60
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.filters["tl"] = fmt_tl
 templates.env.globals["RULE_LABELS"] = RULE_LABELS
+
+
+@app.get("/saglik")
+def health():
+    """Sunucu ayakta mı? (Uyku modunu önlemek için dışarıdan düzenli çağrılabilir.)"""
+    return {"ok": True}
 
 
 @app.exception_handler(LoginRequired)

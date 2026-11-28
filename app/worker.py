@@ -117,12 +117,10 @@ def run_tick(scrape_fn=scrape) -> int:
         return len(due)
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    init_db()
+def worker_loop(stop=None) -> None:
     tg_offset = 0
     log.info("İşçi başladı")
-    while True:
+    while not (stop and stop.is_set()):
         try:
             n = run_tick()
             if n:
@@ -134,7 +132,16 @@ def main() -> None:
                 tg_offset = telegram.poll_link_requests(SessionLocal, tg_offset)
             except Exception as e:
                 log.warning("Telegram poll hatası: %s", e)
-        time.sleep(settings.worker_tick_seconds)
+        if stop:
+            stop.wait(settings.worker_tick_seconds)
+        else:
+            time.sleep(settings.worker_tick_seconds)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    init_db()
+    worker_loop()
 
 
 if __name__ == "__main__":

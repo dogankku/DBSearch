@@ -4,6 +4,19 @@ Satıcıların rakip ve tedarikçi fiyatlarını takip ettiği, fiyat hedefe gel
 veya ani değiştiğinde Telegram'dan haber aldığı web uygulaması.
 Hedef pazar: Türkiye (Trendyol, Hepsiburada, n11 ve herhangi bir e-ticaret / tedarikçi sitesi).
 
+## İnternette yayına alma (tek tık)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/dogankku/DBSearch)
+
+1. Butona tıkla, Render'a **GitHub hesabınla** giriş yap
+2. Telegram alanlarını şimdilik boş bırakabilirsin → **Apply**
+3. Birkaç dakika sonra `https://dbsearch-xxxx.onrender.com` gibi bir adres verilir.
+   Bilgisayardan da telefondan da bu adresten girilir.
+
+Ücretsiz planın sınırları: 15 dk ziyaret olmazsa sunucu uyur (taramalar da durur),
+ilk açılış ~1 dk sürer; ücretsiz veritabanı süreli. Sürekli çalışması için
+`render.yaml` içinde web planını `starter`, veritabanını ücretli plana çevir.
+
 ## Özellikler (Faz 1)
 
 - Hesap oluşturma / giriş
