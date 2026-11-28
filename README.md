@@ -35,14 +35,22 @@ app/
 tests/             pytest testleri
 ```
 
-## Yerelde çalıştırma
+## En kolay başlatma
+
+- **Windows:** klasördeki `baslat.bat` dosyasına çift tıkla
+- **macOS / Linux:** `bash baslat.sh`
+
+Paketleri kurar, paneli (http://localhost:8000) ve tarama işçisini açar.
+Önce [Python 3.11+](https://www.python.org/downloads/) kurulu olmalı (Windows'ta "Add python.exe to PATH" işaretli).
+
+## Yerelde çalıştırma (elle)
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # SECRET_KEY ve Telegram bilgilerini doldur
 
-uvicorn app.main:app --reload # panel: http://localhost:8000
+python -m uvicorn app.main:app --reload # panel: http://localhost:8000
 python -m app.worker          # ayrı terminalde tarama işçisi
 pytest                        # testler
 ```
