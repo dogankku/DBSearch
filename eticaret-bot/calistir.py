@@ -3,9 +3,10 @@
 Kullanım:
     python calistir.py                 # tüm aktif tedarikçiler
     python calistir.py --rapor         # sonuçları cikti/ klasörüne CSV olarak yaz
+    python calistir.py --gonder        # hesapla + Trendyol'a gönder (Modül 2)
 
 Zamanlama (her 15 dakikada bir), Linux/Mac crontab:
-    */15 * * * * cd /yol/eticaret-bot && python3 calistir.py >> cikti/log.txt 2>&1
+    */15 * * * * cd /yol/eticaret-bot && python3 calistir.py --gonder >> cikti/log.txt 2>&1
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ayar", default="ayarlar.toml")
     ap.add_argument("--rapor", action="store_true", help="CSV raporu üret")
+    ap.add_argument("--gonder", action="store_true", help="Hesapladıktan sonra Trendyol'a gönder")
     args = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -87,6 +89,10 @@ def main():
                             f"{fs.kar_marji*100:.1f}".replace(".", ","),
                             u.stok, fs.gonderilecek_stok, fs.not_])
         log.info("Rapor: %s", yol)
+
+    if args.gonder:
+        from gonder import gonderim_yap
+        gonderim_yap(ayar, KOK / "cikti" / "urunler.db")
 
 
 if __name__ == "__main__":

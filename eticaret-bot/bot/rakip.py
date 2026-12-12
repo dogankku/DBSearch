@@ -89,6 +89,9 @@ def yukle(ayar: dict, kok: Path) -> dict[str, RakipFiyat]:
         return {}
 
     url = _db_url(r.get("veritabani", ""), kok)
+    if url.startswith("sqlite:///") and not Path(url[len("sqlite:///"):]).exists():
+        log.info("DBSearch veritabanı bulunamadı (%s) — rakip fiyatsız devam ediliyor", url)
+        return {}  # yoksa SQLite boş dosya oluşturur, onu istemiyoruz
     try:
         motor = create_engine(url)
         with motor.connect() as baglanti:

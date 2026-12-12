@@ -35,6 +35,19 @@ class Depo:
         self.db = sqlite3.connect(yol)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SEMA)
+        self._goc()
+
+    def _goc(self):
+        """Eski veritabanlarına Modül 2 sütunlarını ekler."""
+        ekler = {
+            "degisiklikler": ["batch_id TEXT", "hata TEXT"],
+            "urunler": ["gonderilen_satis REAL", "gonderilen_stok INTEGER"],
+        }
+        for tablo, sutunlar in ekler.items():
+            mevcut = {r[1] for r in self.db.execute(f"PRAGMA table_info({tablo})")}
+            for s in sutunlar:
+                if s.split()[0] not in mevcut:
+                    self.db.execute(f"ALTER TABLE {tablo} ADD COLUMN {s}")
 
     def kaydet(self, urun: Urun, fs: FiyatSonucu, zaman: str) -> list[tuple]:
         """Ürünü yazar, değişiklik listesini döner: (anahtar, tür, eski, yeni)."""
@@ -52,7 +65,9 @@ class Depo:
                 degisenler.append((urun.anahtar, "stok", f"{eski['stok']}", f"{fs.gonderilecek_stok}"))
 
         self.db.execute(
-            """INSERT INTO urunler VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """INSERT INTO urunler (anahtar, tedarikci, kod, barkod, ad, marka, kategori, alis,
+                 tedarikci_stok, satis, taban, net_kar, stok, satista, gorsel, son_gorulme, guncellendi)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(anahtar) DO UPDATE SET
                  ad=excluded.ad, marka=excluded.marka, kategori=excluded.kategori,
                  alis=excluded.alis, tedarikci_stok=excluded.tedarikci_stok,

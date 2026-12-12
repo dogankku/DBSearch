@@ -19,6 +19,14 @@ eslestirme_dosyasi = "veri/rakip_eslestirme.csv"
 max_yas_saat       = 24     # bundan eski rakip fiyatı dikkate alınmaz
 kendi_saticilar    = []     # kendi mağaza adın, örn: ["Benim Mağazam"]
 
+[gonderim]
+# Trendyol'a stok & fiyat gönderimi (Modül 2)
+# Kimlik bilgileri ortam değişkeninden okunur: TRENDYOL_SELLER_ID, TRENDYOL_API_KEY, TRENDYOL_API_SECRET
+kuru_calisma       = true    # true: sadece ne gideceğini gösterir, GÖNDERMEZ. Hazır olunca false yap.
+ortam              = "prod"  # "stage" = Trendyol test ortamı (IP yetkisi ister)
+liste_fiyat_orani  = 1.0     # 1.25 yaparsan üstü çizili fiyat satışın %25 fazlası görünür
+max_fiyat_degisimi = 0.40    # Fiyat bir anda %40'tan fazla değişirse gönderme, onay iste
+
 [stok]
 guvenlik_esigi    = 3       # Tedarikçi stoğu bunun altındaysa satışa KAPAT (0 gönder)
 max_gosterilen    = 50      # Pazaryerine en fazla bu kadar stok göster
