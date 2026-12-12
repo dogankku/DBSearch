@@ -98,3 +98,7 @@ PostgreSQL + web paneli + işçi birlikte ayağa kalkar.
   rakip satıcı karşılaştırma, PWA / Android uygulaması, Chrome eklentisi
 - **Faz 4:** Trendyol/Hepsiburada API ile otomatik fiyatlama, bayi fiyat disiplini
   (distribütör paketi), yapay zekâ ile fiyat çıkarma ve tahmin
+
+## eticaret-bot (Modül 1)
+
+`eticaret-bot/` klasöründe tedarikçi XML okuyucu, fiyat motoru ve stok güvenliği var. Ayrıntılar için `eticaret-bot/README.md` dosyasına bak.
