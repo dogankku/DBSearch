@@ -15,7 +15,7 @@ import logging
 import tomllib
 from pathlib import Path
 
-from bot import fiyat, tedarikci
+from bot import fiyat, rakip, tedarikci
 from bot.depo import Depo, simdi
 
 KOK = Path(__file__).parent
@@ -35,6 +35,7 @@ def main():
     depo = Depo(KOK / "cikti" / "urunler.db")
     zaman = simdi()
 
+    rakipler = rakip.yukle(ayar, KOK)
     tum_satirlar, tum_degisiklikler, tum_hatalar = [], [], []
 
     for t in ayar["tedarikci"]:
@@ -48,9 +49,10 @@ def main():
 
         tum_hatalar += sonuc.hatalar
         for u in sonuc.urunler:
-            fs = fiyat.hesapla(u, ayar)
+            rk = rakip.bul(u, rakipler)
+            fs = fiyat.hesapla(u, ayar, rakip_fiyat=rk.fiyat if rk else None)
             tum_degisiklikler += depo.kaydet(u, fs, zaman)
-            tum_satirlar.append((u, fs))
+            tum_satirlar.append((u, fs, rk))
 
         # Güvenlik: XML boş/yarım geldiyse toplu kapatma yapma
         if len(sonuc.urunler) > 0:
@@ -60,9 +62,10 @@ def main():
 
     depo.kapat()
 
-    satista = sum(1 for _, fs in tum_satirlar if fs.satista)
-    log.info("Toplam %d ürün | satışta %d | %d değişiklik | %d hatalı kayıt",
-             len(tum_satirlar), satista, len(tum_degisiklikler), len(tum_hatalar))
+    satista = sum(1 for _, fs, _ in tum_satirlar if fs.satista)
+    rakipli = sum(1 for *_, rk in tum_satirlar if rk)
+    log.info("Toplam %d ürün | satışta %d | rakipli %d | %d değişiklik | %d hatalı kayıt",
+             len(tum_satirlar), satista, rakipli, len(tum_degisiklikler), len(tum_hatalar))
     for h in tum_hatalar:
         log.warning(h)
 
@@ -71,11 +74,13 @@ def main():
         with open(yol, "w", newline="", encoding="utf-8-sig") as f:  # Excel Türkçe karakter için BOM
             w = csv.writer(f, delimiter=";")
             w.writerow(["Tedarikçi", "Kod", "Barkod", "Ürün", "Kategori", "Alış", "Komisyon %",
-                        "Satış", "Taban", "Net Kâr", "Marj %", "Ted. Stok", "Gönderilen Stok", "Not"])
-            for u, fs in tum_satirlar:
+                        "Rakip", "Rakip Satıcı", "Satış", "Taban", "Net Kâr", "Marj %", "Ted. Stok", "Gönderilen Stok", "Not"])
+            tl = lambda x: f"{x:.2f}".replace(".", ",")
+            for u, fs, rk in tum_satirlar:
                 w.writerow([u.tedarikci, u.kod, u.barkod, u.ad, u.kategori,
                             f"{u.alis:.2f}".replace(".", ","),
                             f"{fs.komisyon_orani*100:.0f}",
+                            tl(rk.fiyat) if rk else "", rk.satici if rk else "",
                             f"{fs.satis:.2f}".replace(".", ","),
                             f"{fs.taban:.2f}".replace(".", ","),
                             f"{fs.net_kar:.2f}".replace(".", ","),

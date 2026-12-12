@@ -1,0 +1,5 @@
+barkod_veya_kod;url
+# DBSearch'te takip ettiğin rakip linkini kendi ürününe bağla.
+# Barkodlar aynıysa buraya yazmana gerek yok, otomatik eşleşir.
+# Örnek:
+# 8690000000035;https://www.trendyol.com/zaman/akilli-saat-spor-p-123456

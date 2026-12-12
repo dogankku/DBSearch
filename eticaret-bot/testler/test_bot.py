@@ -84,6 +84,31 @@ def test_depo_degisiklik_ve_kaybolan(tmp_path=None):
     d.kapat()
 
 
+def test_rakip_eslestirme():
+    from datetime import datetime, timedelta
+    from bot import rakip
+    simdi = datetime(2026, 12, 12, 12, 0)
+    taze, bayat = simdi - timedelta(hours=1), simdi - timedelta(hours=48)
+    satirlar = [
+        ("u1", "8690000000035", 1650, True, "RakipA", taze),
+        ("u2", "8690000000035", 1600, True, "RakipB", taze),        # daha ucuz -> seçilmeli
+        ("u3", "8690000000035", 1000, False, "RakipC", taze),       # stokta yok
+        ("u4", "8690000000035", 900, True, "RakipD", bayat),        # bayat
+        ("u5", "8690000000035", 800, True, "Benim Mağazam", taze),  # kendimiz
+        ("u6", None, 230, True, "RakipE", taze.isoformat()),        # elle eşleşme (sqlite str tarih)
+    ]
+    sonuc = rakip.eslestir(satirlar, {"u6": ["TK-1002"]}, {"benim mağazam"}, timedelta(hours=24), simdi)
+    assert sonuc["8690000000035"].fiyat == 1600 and sonuc["8690000000035"].satici == "RakipB"
+    assert sonuc["TK-1002"].fiyat == 230
+    u = tedarikci.Urun("t", "TK-1002", "", "x", "", "", 10, 10)
+    assert rakip.bul(u, sonuc).fiyat == 230
+
+
+def test_rakip_kapaliysa_bos():
+    from bot import rakip
+    assert rakip.yukle({"rakip": {"aktif": False}}, KOK) == {}
+
+
 if __name__ == "__main__":
     for ad, fn in list(globals().items()):
         if ad.startswith("test_"):

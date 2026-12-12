@@ -17,6 +17,16 @@ python3 calistir.py --rapor      # çalıştır + cikti/fiyat_raporu.csv
 - `bot/depo.py` — SQLite: değişiklik takibi, XML'den kaybolan ürünü kapatma
 - `calistir.py` — ana program
 
+## Rakip fiyat (DBSearch bağlantısı)
+Bot, DBSearch'ün takip ettiği rakip fiyatlarını okur ve fiyatını rakibin 1 TL altına çeker; ama taban fiyatın (min kâr) altına asla inmez.
+
+- **Otomatik eşleşme:** DBSearch'teki ürünün barkodu (sku) seninkiyle aynıysa.
+- **Elle eşleşme:** `veri/rakip_eslestirme.csv` → `barkod_veya_kod;rakip_url`
+- Stokta olmayan, 24 saatten eski ve kendi mağazana ait fiyatlar dikkate alınmaz.
+- Veritabanı: `DATABASE_URL` ortam değişkeni, yoksa repo kökündeki `fiyattakip.db`.
+- Gereken paketler: `pip install -r ../requirements.txt` (sadece rakip özelliği için)
+- Kapatmak için: `ayarlar.toml` → `[rakip] aktif = false`
+
 ## Yeni tedarikçi eklemek
 `ayarlar.toml` dosyasına yeni bir `[[tedarikci]]` bloğu ekle. Onların XML etiket adlarını `alanlar` kısmına yaz.
 
@@ -28,4 +38,4 @@ python3 calistir.py --rapor      # çalıştır + cikti/fiyat_raporu.csv
 ## Sonraki modüller
 2. Trendyol / Hepsiburada API gönderici (`degisiklikler` tablosundaki gönderilmemiş kayıtlar)
 3. Sipariş → tedarikçiye yönlendirme
-4. Rakip fiyat çekici (DBSearch ile birleşir) → `fiyat.hesapla(..., rakip_fiyat=)`
+4. ~~Rakip fiyat~~ ✓ DBSearch'e bağlandı

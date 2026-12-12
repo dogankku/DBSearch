@@ -11,6 +11,14 @@ hizmet_bedeli_tl  = 10.0    # Pazaryeri işlem/hizmet bedeli (sipariş başı)
 yuvarlama         = "90"    # "90" -> 249.90 | "99" -> 249.99 | "tam" -> 250
 rakip_alti_tl     = 1.0     # Rakibin bu kadar altına in (taban fiyatın altına asla)
 
+[rakip]
+# DBSearch'ün takip ettiği rakip fiyatlarına göre fiyat ayarla
+aktif              = true
+veritabani         = ""     # boşsa: DATABASE_URL ortam değişkeni, o da yoksa ../fiyattakip.db
+eslestirme_dosyasi = "veri/rakip_eslestirme.csv"
+max_yas_saat       = 24     # bundan eski rakip fiyatı dikkate alınmaz
+kendi_saticilar    = []     # kendi mağaza adın, örn: ["Benim Mağazam"]
+
 [stok]
 guvenlik_esigi    = 3       # Tedarikçi stoğu bunun altındaysa satışa KAPAT (0 gönder)
 max_gosterilen    = 50      # Pazaryerine en fazla bu kadar stok göster
