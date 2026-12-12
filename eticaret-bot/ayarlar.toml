@@ -1,0 +1,60 @@
+# ============================================================
+#  E-ticaret Bot - Ayarlar
+#  Tüm fiyatlar KDV DAHİL TL kabul edilir.
+# ============================================================
+
+[fiyat]
+min_kar_tl        = 40.0    # Her üründen en az bu kadar net kâr
+kar_orani         = 0.15    # Maliyetin %15'i kadar kâr hedefle (hangisi büyükse)
+kargo_tl          = 55.0    # Ürün başı ortalama kargo maliyeti
+hizmet_bedeli_tl  = 10.0    # Pazaryeri işlem/hizmet bedeli (sipariş başı)
+yuvarlama         = "90"    # "90" -> 249.90 | "99" -> 249.99 | "tam" -> 250
+rakip_alti_tl     = 1.0     # Rakibin bu kadar altına in (taban fiyatın altına asla)
+
+[stok]
+guvenlik_esigi    = 3       # Tedarikçi stoğu bunun altındaysa satışa KAPAT (0 gönder)
+max_gosterilen    = 50      # Pazaryerine en fazla bu kadar stok göster
+
+# Kategoriye göre pazaryeri komisyon oranları (kendi sözleşmene göre düzelt)
+[komisyon]
+varsayilan        = 0.20
+"Elektronik"      = 0.12
+"Ev & Yaşam"      = 0.18
+"Giyim"           = 0.22
+"Kozmetik"        = 0.20
+
+# ------------------------------------------------------------
+#  Tedarikçiler: Her tedarikçinin XML etiket adları farklıdır.
+#  "alanlar" kısmında senin alan adın = onların etiket adı.
+# ------------------------------------------------------------
+[[tedarikci]]
+ad        = "ornek_toptanci"
+kaynak    = "veri/ornek_tedarikci.xml"   # URL de olabilir: https://...
+urun_etiketi = "Urun"
+aktif     = true
+  [tedarikci.alanlar]
+  kod      = "UrunKodu"
+  barkod   = "Barkod"
+  ad       = "UrunAdi"
+  marka    = "Marka"
+  kategori = "Kategori"
+  alis     = "BayiFiyati"
+  stok     = "Stok"
+  gorsel   = "Resim1"
+  aciklama = "Aciklama"
+
+[[tedarikci]]
+ad        = "ikinci_toptanci"
+kaynak    = "veri/ikinci_tedarikci.xml"
+urun_etiketi = "product"
+aktif     = true
+  [tedarikci.alanlar]
+  kod      = "sku"
+  barkod   = "gtin"
+  ad       = "title"
+  marka    = "brand"
+  kategori = "category"
+  alis     = "price"
+  stok     = "quantity"
+  gorsel   = "image"
+  aciklama = "description"

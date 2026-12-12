@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Urunler>
+  <Urun>
+    <UrunKodu>TK-1001</UrunKodu>
+    <Barkod>8690000000011</Barkod>
+    <UrunAdi>Kablosuz Bluetooth Kulaklık</UrunAdi>
+    <Marka>SesPro</Marka>
+    <Kategori>Elektronik > Kulaklık</Kategori>
+    <BayiFiyati>249,90</BayiFiyati>
+    <Stok>120</Stok>
+    <Resim1>https://ornek.com/r/1001.jpg</Resim1>
+    <Aciklama>40 saat pil ömrü</Aciklama>
+  </Urun>
+  <Urun>
+    <UrunKodu>TK-1002</UrunKodu>
+    <Barkod>8690000000028</Barkod>
+    <UrunAdi>Seramik Kahve Kupası 2'li</UrunAdi>
+    <Marka>EvSan</Marka>
+    <Kategori>Ev &amp; Yaşam</Kategori>
+    <BayiFiyati>89.50</BayiFiyati>
+    <Stok>2</Stok>
+    <Resim1>https://ornek.com/r/1002.jpg</Resim1>
+  </Urun>
+  <Urun>
+    <UrunKodu>TK-1003</UrunKodu>
+    <Barkod>8690000000035</Barkod>
+    <UrunAdi>Akıllı Saat Spor</UrunAdi>
+    <Marka>Zaman</Marka>
+    <Kategori>Elektronik</Kategori>
+    <BayiFiyati>1.249,00</BayiFiyati>
+    <Stok>15</Stok>
+  </Urun>
+  <Urun>
+    <UrunKodu>TK-1004</UrunKodu>
+    <UrunAdi>Fiyatı Bozuk Ürün</UrunAdi>
+    <Kategori>Giyim</Kategori>
+    <BayiFiyati></BayiFiyati>
+    <Stok>10</Stok>
+  </Urun>
+</Urunler>

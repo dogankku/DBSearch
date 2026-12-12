@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <products>
+    <product>
+      <sku>A-77</sku>
+      <gtin>8691111111117</gtin>
+      <title>Pamuklu Oversize Tişört</title>
+      <brand>Moda</brand>
+      <category>Giyim > Tişört</category>
+      <price>119.00</price>
+      <quantity>300</quantity>
+      <image>https://ornek2.com/a77.jpg</image>
+    </product>
+    <product>
+      <sku>A-78</sku>
+      <gtin>8691111111124</gtin>
+      <title>Nemlendirici Yüz Kremi 50ml</title>
+      <brand>Cilt</brand>
+      <category>Kozmetik</category>
+      <price>64,90 TL</price>
+      <quantity>40</quantity>
+    </product>
+  </products>
+</catalog>
